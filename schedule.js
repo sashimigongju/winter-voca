@@ -64,7 +64,7 @@ export async function mountAdmin({supabase,shell}){
    check(students);check(cats);check(units);
    if(!life)return;
    state.students=students.data??[];state.cats=cats.data??[];state.units=units.data??[];
-   mountPasteExam({cats:state.cats,units:state.units,students:state.students,today:kstDate(),notify:note});
+   mountPasteExam({supabase,cats:state.cats,units:state.units,students:state.students,today:kstDate(),notify:note});
    todayManager=mountTodayManager({supabase,students:state.students,cats:state.cats,units:state.units,notify:note});
    renderList();
    if(state.students.length) await choose(state.students[0].id);

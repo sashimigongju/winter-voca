@@ -451,3 +451,10 @@ body{background:#fff;color:#2c2c34}
 #paste-preview .paste-error {color: #963b50;}
 @media (max-width: 700px) {.paste-controls button {grid-column: 1 / -1;}}
 @media print {.paste-exam {display: none !important;}}
+
+.alias-manager {margin-top: 1rem; border-top: 1px solid #efdfe7; padding-top: .75rem; font-size: .9rem;}
+.alias-manager summary {cursor: pointer; width: fit-content; font-weight: 700;}
+.alias-fields {margin-top: .75rem; align-items: end;}
+.alias-fields label {display: grid; gap: 4px;}
+.alias-list {display: flex; flex-wrap: wrap; gap: .75rem; list-style: none; padding: 0;}
+.alias-list:empty, .alias-status:empty {display: none;}

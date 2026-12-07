@@ -50,3 +50,48 @@ test("one-off exam names are supported without changing the roster", () => {
   assert.equal(groups[0].name, "한예시");
   assert.equal(students.length, 2);
 });
+
+const shortCats = [...cats, {key:"neungyul-basic", name:"능률보카 기본(어원편)"}, {key:"neungyul-headwords", name:"능률보카 표제어"}];
+const shortUnits = shortCats.flatMap(cat => Array.from({length:35}, (_, index) => ({
+  category_key: cat.key, unit_order:index + 1, label:"DAY " + String(index + 1).padStart(2,"0"),
+})));
+const shorthand = (text, extra = {}) => parse(text, {cats:shortCats, units:shortUnits, ...extra});
+
+test("bare numeric days and aliases work with spaces, tabs, missing spaces and inline records", () => {
+  for (const text of [
+    "이지수 능률 27 김예시 라이트 3~5 이예시 온보카 7, 9",
+    "이지수능률27김예시라이트3~5이예시온보카7,9",
+    "이지수\t능 률\t27 / 김 예 시 라 이 트 3~5 ; 이예시 온 보 카 7,9",
+    "이지수능률\n27\n김예시라이트3~5\n이예시온보카7,9",
+  ]) {
+    const {groups, errors} = shorthand(text);
+    assert.deepEqual(errors, [], text);
+    assert.deepEqual(groups.map(g => [g.name,g.bookId,g.names]), [
+      ["이지수","neunglyulBase",["Day 27"]], ["김예시","neunglyulLite",["Day 03","Day 04","Day 05"]],
+      ["이예시","onlyone",["Day 07","Day 09"]],
+    ]);
+  }
+});
+
+test("longer book names take precedence over 능률", () => {
+  for (const [label,book] of [["능률라이트","neunglyulLite"],["능률보카 표제어","neunglyul"],["능률보카(어원편)","neunglyulBase"]]) {
+    const {groups, errors} = shorthand("이지수"+label+"27");
+    assert.deepEqual(errors, []);
+    assert.equal(groups[0].bookId, book);
+  }
+});
+
+test("custom aliases work without a separating space and with book sections", () => {
+  const options = {customAliases:[{category_key:"onlyone-voca",alias:"우리 책"}]};
+  assert.deepEqual(shorthand("이지수우리책4 김예시 우 리 책 7",options).groups.map(g=>g.names),[["Day 04"],["Day 07"]]);
+  assert.deepEqual(shorthand("[우리책]\n이지수4 김예시7",options).groups.map(g=>g.names),[["Day 04"],["Day 07"]]);
+  assert.ok(shorthand("이지수 미등록교재 27").errors.length);
+});
+
+test("saved aliases cannot shadow a built-in or another book's alias", async () => {
+  const {aliasProblem} = await import("../book-aliases.js");
+  assert.match(aliasProblem("능 률","onlyone-voca",shortCats,[]),/이미/);
+  const custom = [{category_key:"onlyone-voca",alias:"Our Book"}];
+  assert.match(aliasProblem("ourbook","neungyul-light",shortCats,custom),/이미/);
+  assert.equal(aliasProblem("새별칭","onlyone-voca",shortCats,custom),"");
+});
