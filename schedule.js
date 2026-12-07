@@ -1,5 +1,6 @@
+import { mountPasteExam } from "./paste-exam.js";
 import { mountAdminAssistant } from "./admin-assistant.js";
-import { mountTodayManager } from "./today-manager.js";
+import { kstDate, mountTodayManager } from "./today-manager.js";
 // Private admin schedule management + read-only student link.
 // Supabase RLS is authoritative: all admin writes are checked server-side.
 const H=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -63,6 +64,7 @@ export async function mountAdmin({supabase,shell}){
    check(students);check(cats);check(units);
    if(!life)return;
    state.students=students.data??[];state.cats=cats.data??[];state.units=units.data??[];
+   mountPasteExam({cats:state.cats,units:state.units,students:state.students,today:kstDate(),notify:note});
    todayManager=mountTodayManager({supabase,students:state.students,cats:state.cats,units:state.units,notify:note});
    renderList();
    if(state.students.length) await choose(state.students[0].id);
