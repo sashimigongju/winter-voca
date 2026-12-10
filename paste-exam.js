@@ -116,7 +116,7 @@ export function parseExamText(text, {cats, units, students, date, defaultBook = 
     const key = cats.find(cat => BOOK_IDS[cat.key] === group.bookId)?.key;
     const order = units.filter(unit => unit.category_key === key).sort((a,b) => a.unit_order - b.unit_order);
     const selected = new Set(group.names);
-    const names = order.map(unit => unit.label.replace(/^day\s*0*(\d+)$/i, (_, n) => "Day " + n.padStart(2, "0")))
+    const names = order.map(unit => unit.label.replace(/^day\s*0*(\d+)$/i, (_, n) => "Day " + String(Number(n)).padStart(2, "0")))
       .filter(name => selected.has(name));
     return {...group, names};
   });
@@ -127,7 +127,7 @@ export function mountPasteExam({cats, units, students, today, notify, supabase})
   const panel = document.createElement("section");
   panel.className = "today-manager paste-exam";
   panel.innerHTML = '<h3><label for="paste-roster">명단·범위 붙여넣기</label></h3>' +
-    '<p>이름, 교재 약칭, DAY 번호를 붙여넣으세요. 여러 학생을 한 줄에 이어 써도 돼요.</p>' +
+    '<p>이름, 교재 약칭, DAY 번호를 붙여넣으세요. 여러 학생을 한 줄에 이어 써도 돼요. 붙여넣은 범위만 출력하며, 자동 이월까지 포함하려면 날짜별 시험지 출력을 이용하세요.</p>' +
     '<textarea id="paste-roster" rows="3" placeholder="이지수 능률 27   김예시 라이트 3~5   이예시 온보카 7, 9"></textarea>' +
     '<div class="paste-controls today-manager-controls"><label>시험 날짜<input id="paste-date" type="date" required></label>' +
     '<label>공통 단어장<select id="paste-book"><option value="">이름·약칭 자동 인식</option></select></label>' +

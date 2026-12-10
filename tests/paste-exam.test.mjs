@@ -95,3 +95,9 @@ test("saved aliases cannot shadow a built-in or another book's alias", async () 
   assert.match(aliasProblem("ourbook","neungyul-light",shortCats,custom),/이미/);
   assert.equal(aliasProblem("새별칭","onlyone-voca",shortCats,custom),"");
 });
+
+test("DAY labels with extra leading zeroes are not dropped",()=>{
+ const padded=shortUnits.map(u=>({...u,label:u.label.replace("DAY ","DAY 0")}));
+ const {groups,errors}=shorthand("이지수 능률 27",{units:padded});
+ assert.deepEqual(errors,[]);assert.deepEqual(groups[0].names,["Day 27"]);
+});
