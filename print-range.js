@@ -90,17 +90,16 @@ export function getPrintableNames(schedule, units) {
   if (!bookUnits.some(unit => Number(unit.unit_order) === Number(schedule.unit_order))) {
     throw new Error("단어장 분류를 찾을 수 없습니다. " + schedule.range_label);
   }
-  return namesForRange(schedule.range_label, bookUnits, schedule.carry_unit_orders);
+  return namesForRange(schedule.range_label, bookUnits);
 }
 
-export function namesForRange(label, bookUnits, carryOrders = []) {
+export function namesForRange(label, bookUnits) {
   const byOrder = new Map(bookUnits.map(u => [Number(u.unit_order), u.label]));
   const byDay = new Map(bookUnits.filter(u => dayNumber(u.label)).map(u => [dayNumber(u.label), Number(u.unit_order)]));
   const visibleDays = parseDisplayedDays(label);
   const visibleOrders = visibleDays?.map(day => byDay.get(day)) ?? mixedOrders(cleanRange(label), bookUnits, byDay);
   if (!visibleOrders) throw new Error("수동 지정 범위를 확인해 주세요. " + label);
-  const carry = Array.isArray(carryOrders) ? carryOrders.map(Number) : [];
-  const orders = [...new Set([...visibleOrders, ...carry])].sort((a, b) => a - b);
+  const orders = [...new Set(visibleOrders)].sort((a, b) => a - b);
   if (orders.some(order => !byOrder.has(order))) throw new Error("단어장에 없는 DAY 범위입니다. " + label);
   return orders.map(order => {
     const label = byOrder.get(order);

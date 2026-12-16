@@ -22,7 +22,9 @@ test("explicit non-contiguous DAY values are all printed",()=>{
  assert.deepEqual(parseDisplayedDays("DAY 33 34 35 01"),[33,34,35,1]);
  assert.deepEqual(names("DAY 33 34 35 01",33),["Day 01","Day 33","Day 34","Day 35"]);
 });
-test("automatic rollover is combined without duplicates",()=>{
+test("only displayed ranges print even when legacy rollover data exists",()=>{
+ assert.deepEqual(names("DAY 53",53,[51,52]),["Day 53"]);
+ assert.deepEqual(names("DAY 52–53 복습",53,[51]),["Day 52","Day 53"]);
  assert.deepEqual(names("DAY 52–53",53,[52]),["Day 52","Day 53"]);
 });
 test("special vocabulary remains in its existing real category",()=>{

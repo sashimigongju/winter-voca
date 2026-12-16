@@ -44,7 +44,7 @@ export function mountTodayManager({supabase,students,cats,units,notify=()=>{}}){
   lastDate="";
   result.textContent="일정을 조회하는 중…";
   try{
-   const {data,error}=await supabase.from("schedules").select("id,student_id,study_date,range_label,category_key,unit_order,carry_unit_orders,is_done").eq("study_date",date).order("created_at");
+   const {data,error}=await supabase.from("schedules").select("id,student_id,study_date,range_label,category_key,unit_order,is_done").eq("study_date",date).order("created_at");
    if(id!==requestId)return;
    if(error)throw error;
    syncRoster();
